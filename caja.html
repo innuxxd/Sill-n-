@@ -2,123 +2,144 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sillón · Corte de caja</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Corte de caja · Sillón</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23087F5B'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
   <style>
-    :root { --bg:#14201b; --panel:#1c2c25; --ink:#f3efe6; --muted:#a8b3ab; --line:#2c4037; --ok:#4fd19a; --gold:#e8b44a; }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter, system-ui, sans-serif; }
-    .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 40px; }
-    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:end; margin-bottom:18px; }
-    .eyebrow { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ok); }
-    h1 { font-family:"Bricolage Grotesque",sans-serif; font-size:32px; margin:2px 0 0; }
-    input[type=date] { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font:inherit; color-scheme:dark; }
-    .demo { background:rgba(232,180,74,.12); color:var(--gold); border:1px solid rgba(232,180,74,.35); border-radius:10px; padding:8px 12px; font-size:13px; margin-bottom:16px; }
-    .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:16px; }
-    @media (min-width:760px) { .kpis { grid-template-columns:repeat(4,1fr); } }
-    .kpi { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; }
-    .kpi b { display:block; font-family:"Bricolage Grotesque",sans-serif; font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; }
-    .kpi span { color:var(--muted); font-size:14px; }
-    .grid { display:grid; gap:16px; }
-    @media (min-width:900px) { .grid { grid-template-columns:1.4fr 1fr; } }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; overflow-x:auto; }
-    h2 { font-size:15px; margin:0 0 12px; }
-    table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-    th, td { padding:10px 8px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
-    th:first-child, td:first-child { text-align:left; }
-    th { color:var(--muted); font-weight:500; font-size:13px; }
-    td.pay { color:var(--ok); font-weight:600; }
-    ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-    li { display:flex; justify-content:space-between; gap:10px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
-    li small { display:block; color:var(--muted); }
-    li.nuevo { animation:flash 2.4s ease-out; }
-    @keyframes flash { 0% { background:#2a6b50; border-color:var(--ok); } }
-    .vacio { color:var(--muted); justify-content:center; }
-    .err { color:#ff8a80; margin-top:10px; }
-    a { color:var(--muted); }
-    @media (prefers-reduced-motion: reduce) { li.nuevo { animation:none; } }
+    .wrap.wide { max-width: 1120px; }
+    header.top { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: space-between; align-items: flex-end; margin-bottom: var(--s6); }
+    .controls { display: flex; gap: var(--s3); align-items: center; }
+    .controls .input { width: auto; height: 44px; }
+    .hero { background: var(--accent-press); color: var(--on-accent); border-radius: var(--r-lg); padding: var(--s6); margin-bottom: var(--s4); }
+    .hero .label { opacity: 0.9; font-size: var(--text-sm); }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-bottom: var(--s8); }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s4); }
+    .kpi b { display: block; font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi span { color: var(--text-muted); font-size: var(--text-sm); }
+    .cols { display: grid; gap: var(--s8); }
+    @media (min-width: 900px) { .cols { grid-template-columns: 1.3fr 1fr; } }
+    .barbers { display: grid; gap: var(--s3); }
+    .barber { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s4); }
+    .barber .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin-bottom: var(--s3); }
+    .barber .head b { font-weight: 600; }
+    .barber .take { color: var(--accent-text); font-weight: 700; font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+    .barber dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: 0; }
+    .barber dt { color: var(--text-muted); font-size: var(--text-xs); }
+    .barber dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .feed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+    .feed li { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s3) var(--s4); }
+    .feed li b { font-variant-numeric: tabular-nums; }
+    .feed li.new { animation: highlight 1.6s var(--ease-standard); }
+    @keyframes highlight { from { background: var(--accent-soft); border-color: var(--accent); } }
+    .empty { text-align: center; padding: var(--s8) var(--s4); color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--r-lg); }
+    .sk { height: 92px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <main class="wrap wide">
+    <header class="top">
       <div>
         <div class="eyebrow" id="negocio">Sillón</div>
-        <h1>Corte de caja</h1>
+        <h1 class="title" style="margin-bottom:0">Corte de caja</h1>
       </div>
-      <div><input type="date" id="dia" aria-label="Día" /> <a href="/">Cobrar</a></div>
+      <div class="controls">
+        <label class="sr-only" for="dia" style="position:absolute;left:-9999px">Día</label>
+        <input class="input" type="date" id="dia" />
+        <a class="link" href="/">Cobrar</a>
+      </div>
     </header>
-    <div class="demo" id="demo" hidden>Modo demo: se muestran precios reales; cada pago real por CoDi fue de $0.01.</div>
 
+    <div class="notice warning" id="demo" hidden style="margin-bottom: var(--s4)">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>Modo demo: se muestran precios reales; cada pago por CoDi fue de $0.01.</span>
+    </div>
+    <div class="notice error" id="err" role="alert" hidden style="margin-bottom: var(--s4)"></div>
+
+    <section class="hero" aria-live="polite">
+      <div class="label" id="heroLabel">Cobrado hoy</div>
+      <div class="amount" id="kCobrado">—</div>
+    </section>
     <div class="kpis">
-      <div class="kpi"><b id="kCobrado">$0</b><span>Cobrado hoy</span></div>
-      <div class="kpi"><b id="kCortes">0</b><span>Servicios</span></div>
-      <div class="kpi"><b id="kBarberos">$0</b><span>Para barberos</span></div>
-      <div class="kpi"><b id="kNegocio">$0</b><span>Para el negocio</span></div>
+      <div class="kpi"><b id="kCortes">—</b><span>Servicios</span></div>
+      <div class="kpi"><b id="kBarberos">—</b><span>Para barberos</span></div>
+      <div class="kpi"><b id="kNegocio">—</b><span>Para el negocio</span></div>
     </div>
 
-    <div class="grid">
-      <section class="panel">
-        <h2>Reparto por barbero</h2>
-        <table>
-          <thead><tr><th>Barbero</th><th>Servicios</th><th>Vendido</th><th>Propinas</th><th>Se lleva</th><th>Negocio</th></tr></thead>
-          <tbody id="tabla"></tbody>
-        </table>
+    <div class="cols">
+      <section>
+        <h2 class="section-title">Reparto por barbero</h2>
+        <div class="barbers" id="barberos"><div class="skeleton sk"></div><div class="skeleton sk"></div><div class="skeleton sk"></div></div>
       </section>
-      <section class="panel">
-        <h2>Pagos confirmados por el banco</h2>
-        <ul id="pagos"><li class="vacio">Cargando…</li></ul>
+      <section>
+        <h2 class="section-title">Pagos confirmados por el banco</h2>
+        <ul class="feed" id="pagos"><li class="skeleton" style="height:56px;border:0"></li></ul>
       </section>
     </div>
-    <div class="err" id="err" role="alert"></div>
-  </div>
+  </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const peso = (n) => "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
+const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
 const vistos = new Set(); let primera = true;
-$("dia").value = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+$("dia").value = hoy;
 $("dia").onchange = () => { primera = true; actualizar(); };
 
-function celda(tr, texto, cls) { const td = document.createElement("td"); td.textContent = texto; if (cls) td.className = cls; tr.appendChild(td); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 async function actualizar() {
   try {
     const r = await fetch("/api/caja?dia=" + $("dia").value); const d = await r.json();
     if (!r.ok) throw new Error(d.error);
-    $("err").textContent = "";
+    $("err").hidden = true;
     $("negocio").textContent = d.negocio; $("demo").hidden = !d.demo;
-    $("kCobrado").textContent = peso(d.totales.cobrado); $("kCortes").textContent = d.totales.cortes;
-    $("kBarberos").textContent = peso(d.totales.paraBarberos); $("kNegocio").textContent = peso(d.totales.paraNegocio);
+    $("heroLabel").textContent = d.dia === hoy ? "Cobrado hoy" : "Cobrado el " + new Date(d.dia + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+    $("kCobrado").textContent = peso(d.totales.cobrado);
+    $("kCortes").textContent = d.totales.cortes;
+    $("kBarberos").textContent = peso(d.totales.paraBarberos);
+    $("kNegocio").textContent = peso(d.totales.paraNegocio);
 
-    $("tabla").innerHTML = "";
+    const bx = $("barberos"); bx.innerHTML = "";
     d.porBarbero.forEach((b) => {
-      const tr = document.createElement("tr");
-      celda(tr, `${b.nombre} (${b.porcentaje}%)`); celda(tr, b.cortes); celda(tr, peso(b.servicios));
-      celda(tr, peso(b.propinas)); celda(tr, peso(b.paraBarbero), "pay"); celda(tr, peso(b.paraNegocio));
-      $("tabla").appendChild(tr);
+      const c = el("article", "barber");
+      const h = el("div", "head");
+      const name = el("div"); name.append(el("b", null, b.nombre), el("div", "muted small", `${b.porcentaje}% del servicio + propinas`));
+      const take = el("div", "take", peso(b.paraBarbero)); take.title = "Lo que se lleva " + b.nombre;
+      h.append(name, take);
+      const dl = el("dl");
+      [["Servicios", b.cortes], ["Vendido", peso(b.servicios)], ["Propinas", peso(b.propinas)]].forEach(([k, v]) => {
+        const w = el("div"); w.append(el("dt", null, k), el("dd", null, v)); dl.appendChild(w);
+      });
+      c.append(h, dl); bx.appendChild(c);
     });
 
     const nombres = Object.fromEntries(d.barberos.map((b) => [b.id, b.nombre]));
     const srv = Object.fromEntries(d.servicios.map((s) => [s.id, s.nombre]));
-    $("pagos").innerHTML = "";
-    if (!d.cobros.length) { $("pagos").innerHTML = '<li class="vacio">Aún no hay pagos este día.</li>'; }
+    const ul = $("pagos"); ul.innerHTML = "";
+    if (!d.cobros.length) {
+      const li = el("li", "empty"); li.style.display = "block";
+      li.textContent = d.dia === hoy ? "Todavía no hay pagos hoy. Cuando un barbero cobre, aparecerá aquí al instante." : "No hubo pagos este día.";
+      ul.appendChild(li);
+    }
     d.cobros.forEach((c) => {
-      const li = document.createElement("li");
-      if (!primera && !vistos.has(c.cobroId)) li.className = "nuevo";
+      const li = el("li");
+      if (!primera && !vistos.has(c.cobroId)) li.className = "new";
       vistos.add(c.cobroId);
-      const izq = document.createElement("div");
-      izq.textContent = `${srv[c.servicio] || c.servicio} · ${nombres[c.barbero] || c.barbero}`;
-      const sm = document.createElement("small");
+      const left = el("div");
+      left.appendChild(el("div", null, `${srv[c.servicio] || c.servicio} · ${nombres[c.barbero] || c.barbero}`));
       const hora = c.pagadoEn ? new Date(c.pagadoEn * 1000).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" }) : "";
-      sm.textContent = `${hora}${c.propina ? " · propina " + peso(c.propina) : ""}`; izq.appendChild(sm);
-      const der = document.createElement("b"); der.textContent = peso(c.total);
-      li.append(izq, der); $("pagos").appendChild(li);
+      left.appendChild(el("div", "muted small", hora + (c.propina ? ` · propina ${peso(c.propina)}` : "")));
+      li.append(left, el("b", null, peso(c.total)));
+      ul.appendChild(li);
     });
     primera = false;
-  } catch (e) { $("err").textContent = "Error al consultar: " + e.message; }
+  } catch (e) {
+    const x = $("err"); x.hidden = false;
+    x.textContent = "No pudimos actualizar el corte de caja. Reintentamos en unos segundos.";
+  }
 }
 actualizar(); setInterval(actualizar, 4000);
 </script>
