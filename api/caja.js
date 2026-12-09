@@ -1,6 +1,6 @@
 // GET /api/caja?dia=AAAA-MM-DD — corte de caja del día, calculado con los pagos confirmados por pey
 import { listarTransacciones, cobroDeTransaccion } from "../lib/pey.js";
-import { NEGOCIO, BARBEROS, SERVICIOS, PROPINAS, MODO_DEMO, diaCDMX } from "../lib/config.js";
+import { NEGOCIO, BARBEROS, SERVICIOS, MODO_DEMO, diaCDMX, opcionesPropina } from "../lib/config.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -44,8 +44,8 @@ export default async function handler(req, res) {
       demo: MODO_DEMO,
       dia,
       barberos: BARBEROS,
-      servicios: SERVICIOS,
-      propinas: PROPINAS,
+      // Cada servicio trae sus opciones de propina ya calculadas
+      servicios: SERVICIOS.map((s) => ({ ...s, propinas: opcionesPropina(s.precio) })),
       porBarbero,
       totales,
       cobros,

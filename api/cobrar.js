@@ -1,25 +1,26 @@
 // POST /api/cobrar — el barbero genera el cobro de un servicio (+ propina)
 import { crearQR, crearNotificacion } from "../lib/pey.js";
-import { NEGOCIO, PROPINAS, MODO_DEMO, MONTO_DEMO, barbero, servicio } from "../lib/config.js";
+import { NEGOCIO, MODO_DEMO, MONTO_DEMO, barbero, servicio, propinaValida } from "../lib/config.js";
 import { randomInt, randomUUID } from "node:crypto";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
 
-  const { barberoId, servicioId, propinaPct = 0, metodo = "qr", telefono } = req.body || {};
+  const { barberoId, servicioId, propina: propinaPedida = 0, metodo = "qr", telefono } = req.body || {};
   const b = barbero(barberoId);
   const s = servicio(servicioId);
-  const pct = Number(propinaPct);
+  const propina = Number(propinaPedida);
 
   if (!b) return res.status(400).json({ error: "Barbero no válido" });
   if (!s) return res.status(400).json({ error: "Servicio no válido" });
-  if (!PROPINAS.includes(pct)) return res.status(400).json({ error: "Propina no válida" });
+  if (!propinaValida(propina, s.precio)) {
+    return res.status(400).json({ error: `La propina debe ser un número entero entre $0 y $${s.precio}` });
+  }
   if (metodo === "celular" && !/^[0-9]{10}$/.test(String(telefono || ""))) {
     return res.status(400).json({ error: "El celular debe tener 10 dígitos" });
   }
 
-  // El total se calcula en el servidor: el navegador no puede cambiar el precio
-  const propina = Math.round((s.precio * pct) / 100);
+  // El precio sale del servidor: el navegador solo elige la propina
   const total = s.precio + propina;
   const cobrar = MODO_DEMO ? MONTO_DEMO : total;
 

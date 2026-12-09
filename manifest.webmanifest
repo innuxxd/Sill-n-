@@ -1,0 +1,13 @@
+{
+  "name": "Sillón · Cobro en el sillón",
+  "short_name": "Sillón",
+  "description": "Cobra con CoDi desde el sillón. El banco confirma el pago y el corte de caja se arma solo.",
+  "lang": "es-MX",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBFDFC",
+  "theme_color": "#087F5B",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

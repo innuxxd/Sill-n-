@@ -8,6 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#087F5B" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <style>
     .wrap.wide { max-width: 1120px; }
     header.top { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: space-between; align-items: flex-end; margin-bottom: var(--s6); }
@@ -62,6 +66,8 @@
       <div class="label" id="heroLabel">Cobrado hoy</div>
       <div class="amount" id="kCobrado">—</div>
     </section>
+    <button class="btn secondary" id="compartir" style="margin-bottom: var(--s8)">Mandar corte por WhatsApp</button>
+
     <div class="kpis">
       <div class="kpi"><b id="kCortes">—</b><span>Servicios</span></div>
       <div class="kpi"><b id="kBarberos">—</b><span>Para barberos</span></div>
@@ -88,12 +94,43 @@ const vistos = new Set(); let primera = true;
 $("dia").value = hoy;
 $("dia").onchange = () => { primera = true; actualizar(); };
 
+let ultimo = null;
+
+// Resumen en texto para mandarlo por WhatsApp (o el menú de compartir del celular)
+function textoCorte(d) {
+  const fecha = new Date(d.dia + "T12:00:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+  const lineas = [
+    `*Corte de caja · ${d.negocio}*`,
+    fecha,
+    "",
+    `Cobrado: ${peso(d.totales.cobrado)} (${d.totales.cortes} servicios)`,
+    `Para barberos: ${peso(d.totales.paraBarberos)}`,
+    `Para el negocio: ${peso(d.totales.paraNegocio)}`,
+    "",
+    ...d.porBarbero.filter((b) => b.cortes).map((b) => `${b.nombre}: se lleva ${peso(b.paraBarbero)} (${b.cortes} serv., ${peso(b.propinas)} propinas)`),
+    "",
+    "Pagos confirmados por el banco vía CoDi.",
+  ];
+  if (d.demo) lineas.push("(Modo demo)");
+  return lineas.join("\n");
+}
+
+$("compartir").onclick = async () => {
+  if (!ultimo) return;
+  const texto = textoCorte(ultimo);
+  if (navigator.share) {
+    try { await navigator.share({ text: texto }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+};
+
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 async function actualizar() {
   try {
     const r = await fetch("/api/caja?dia=" + $("dia").value); const d = await r.json();
     if (!r.ok) throw new Error(d.error);
+    ultimo = d;
     $("err").hidden = true;
     $("negocio").textContent = d.negocio; $("demo").hidden = !d.demo;
     $("heroLabel").textContent = d.dia === hoy ? "Cobrado hoy" : "Cobrado el " + new Date(d.dia + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "long" });

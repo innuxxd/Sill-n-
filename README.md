@@ -22,6 +22,15 @@ En una barbería o salón chico, cobrar es un desastre de efectivo, capturas y c
 
 CoDi: **0% de comisión, pago instantáneo y sin contracargos.**
 
+### Detalles pensados para la barbería
+
+- **Propinas inteligentes:** en servicios de menos de $200 se ofrecen montos fijos ($10, $20, $30); en los caros, porcentajes. Siempre hay "Otra cantidad" y "Sin propina", con el mismo peso visual.
+- **Sonido y vibración al confirmar el pago**, en el celular del barbero, como las bocinas de cobro con QR.
+- **Anti capturas falsas:** la confirmación aparece en la pantalla del negocio, con folio y hora, y se le recuerda al barbero que no acepte capturas del cliente.
+- **"Mis ganancias de hoy":** cada barbero ve en vivo cuánto lleva (su comisión más sus propinas). Así no hay pleitos al final del día.
+- **Corte de caja por WhatsApp:** un botón manda el resumen del día.
+- **Se instala como app** en el celular (web app instalable).
+
 ## Pantallas
 
 | Ruta | Para quién | Qué hace |

@@ -8,6 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#087F5B" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="/qrcode.js"></script>
   <style>
     .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s4); margin-bottom: var(--s4); }
@@ -47,6 +51,13 @@
     .paid .detail { opacity: 0.92; margin-bottom: var(--s8); }
     .paid .btn { max-width: 320px; background: #fff; color: var(--accent-press); }
     @media (hover: hover) { .paid .btn:hover { background: #EAF5F0; } }
+    .paid .detail { margin-bottom: var(--s3); }
+    .paid .folio { font-size: var(--text-sm); opacity: 0.85; font-variant-numeric: tabular-nums; margin-bottom: var(--s4); }
+    .paid .trust { max-width: 320px; font-size: var(--text-sm); opacity: 0.85; margin: 0 0 var(--s6); }
+    .mine { background: var(--accent-soft); border-radius: var(--r-lg); padding: var(--s3) var(--s4); margin-bottom: var(--s4); }
+    .mine-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .mine-total { font-size: var(--text-lg); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+    .mine-row { display: flex; justify-content: space-between; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
     @keyframes fade { from { opacity: 0; } }
     @keyframes grow { from { opacity: 0; transform: scale(0.9); } }
     @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -67,6 +78,15 @@
       <span>Modo demo: verás el precio real, pero el banco solo cobra $0.01.</span>
     </div>
 
+    <!-- Ganancias del barbero en tiempo real (evita pleitos al final del día) -->
+    <section class="mine enter" id="mine" hidden aria-live="polite">
+      <div class="mine-head">
+        <span class="eyebrow">Mis ganancias de hoy</span>
+        <b class="mine-total" id="mineTotal">$0</b>
+      </div>
+      <div class="mine-row"><span id="mineCortes">0 servicios</span><span id="minePropinas">$0 en propinas</span></div>
+    </section>
+
     <!-- 1. Servicio -->
     <section class="card enter" id="paso1" aria-labelledby="t1">
       <h2 class="section-title" id="t1">¿Qué servicio fue?</h2>
@@ -81,6 +101,10 @@
     <section class="card enter" id="paso2" hidden aria-labelledby="t2">
       <h2 class="section-title" id="t2">¿Quieres dejar propina?</h2>
       <div class="chips" id="propinas" role="group" aria-label="Propina"></div>
+      <div id="otraBox" hidden>
+        <label class="field-label" for="otra">¿Cuánto quieres dejar?</label>
+        <input class="input" id="otra" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej. 25" />
+      </div>
       <div class="lines">
         <div class="line"><span id="srvNombre"></span><span id="srvPrecio"></span></div>
         <div class="line"><span>Propina</span><span id="propMonto">$0</span></div>
@@ -121,6 +145,8 @@
     <div>Pago confirmado por el banco</div>
     <div class="amount" id="pagadoTotal"></div>
     <div class="detail" id="pagadoDetalle"></div>
+    <div class="folio" id="pagadoFolio"></div>
+    <p class="trust">Esta confirmación llega a tu pantalla desde el banco. No aceptes capturas ni pantallas del celular del cliente.</p>
     <button class="btn" id="nuevo">Cobrar otro servicio</button>
   </div>
 
@@ -128,7 +154,36 @@
 const $ = (id) => document.getElementById(id);
 const peso = (n) => "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
 const barberoId = new URLSearchParams(location.search).get("b");
-const st = { servicio: null, pct: 0, timer: null };
+const st = { servicio: null, propina: 0, opcion: "0", timer: null, audio: null };
+
+// Sonido de "pago confirmado" (patrón de las bocinas de cobro con QR).
+// El navegador solo deja sonar audio después de un toque, así que se prepara al cobrar.
+function prepararSonido() {
+  try { st.audio = st.audio || new (window.AudioContext || window.webkitAudioContext)(); st.audio.resume(); } catch (_) {}
+}
+function sonarPagado() {
+  const ctx = st.audio; if (!ctx) return;
+  [[880, 0], [1320, 0.14]].forEach(([f, t]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+    g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.32);
+    o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.35);
+  });
+}
+
+function pintarGanancias(cfg) {
+  const yo = cfg.porBarbero.find((x) => x.id === barberoId);
+  if (!yo) return;
+  $("mine").hidden = false;
+  $("mineTotal").textContent = peso(yo.paraBarbero);
+  $("mineCortes").textContent = `${yo.cortes} ${yo.cortes === 1 ? "servicio" : "servicios"}`;
+  $("minePropinas").textContent = `${peso(yo.propinas)} en propinas`;
+}
+async function refrescarGanancias() {
+  try { const r = await fetch("/api/caja"); if (r.ok) pintarGanancias(await r.json()); } catch (_) {}
+}
 
 function mostrar(id) {
   ["paso1", "paso2", "paso3"].forEach((p) => ($(p).hidden = p !== id));
@@ -144,10 +199,34 @@ function pintarQR(el, texto) {
 }
 
 function recalcular() {
-  const s = st.servicio, prop = Math.round(s.precio * st.pct / 100);
+  const s = st.servicio;
+  if (st.opcion === "otra") {
+    const v = Number($("otra").value);
+    st.propina = Number.isInteger(v) && v >= 0 ? Math.min(v, s.precio) : 0;
+  }
   $("srvNombre").textContent = s.nombre; $("srvPrecio").textContent = peso(s.precio);
-  $("propMonto").textContent = peso(prop); $("total").textContent = peso(s.precio + prop);
-  [...$("propinas").children].forEach((c) => c.setAttribute("aria-pressed", String(Number(c.dataset.p) === st.pct)));
+  $("propMonto").textContent = peso(st.propina); $("total").textContent = peso(s.precio + st.propina);
+  [...$("propinas").children].forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.op === st.opcion)));
+  $("otraBox").hidden = st.opcion !== "otra";
+}
+
+function pintarPropinas(s) {
+  const box = $("propinas"); box.innerHTML = "";
+  const chip = (op, texto, monto) => {
+    const c = document.createElement("button"); c.className = "chip"; c.dataset.op = op; c.textContent = texto;
+    c.onclick = () => {
+      st.opcion = op;
+      if (op !== "otra") st.propina = monto;
+      recalcular();
+      if (op === "otra") $("otra").focus();
+    };
+    box.appendChild(c);
+  };
+  s.propinas.forEach((p, i) => chip(String(i + 1), p.etiqueta, p.monto));
+  chip("otra", "Otra cantidad", 0);
+  chip("0", "Sin propina", 0);
+  // Segunda fila: "Otra cantidad" y "Sin propina", cada una a media anchura
+  [...box.children].slice(-2).forEach((c) => (c.style.flex = "1 1 40%"));
 }
 
 async function cargar() {
@@ -165,17 +244,13 @@ async function cargar() {
       const n = document.createElement("b"); n.textContent = s.nombre;
       const p = document.createElement("span"); p.textContent = peso(s.precio);
       t.append(n, p);
-      t.onclick = () => { st.servicio = s; st.pct = 0; recalcular(); error($("err"), ""); mostrar("paso2"); };
+      t.onclick = () => {
+        st.servicio = s; st.propina = 0; st.opcion = "0"; $("otra").value = "";
+        pintarPropinas(s); recalcular(); error($("err"), ""); mostrar("paso2");
+      };
       $("servicios").appendChild(t);
     });
-    $("propinas").innerHTML = "";
-    cfg.propinas.forEach((p) => {
-      const c = document.createElement("button"); c.className = "chip"; c.dataset.p = p;
-      c.textContent = p === 0 ? "Sin propina" : p + "%";
-      if (p === 0) c.style.flexBasis = "100%";
-      c.onclick = () => { st.pct = p; recalcular(); };
-      $("propinas").appendChild(c);
-    });
+    pintarGanancias(cfg);
   } catch (e) {
     $("servicios").innerHTML = "";
     error($("errCarga"), "No pudimos cargar los servicios. Revisa tu conexión y recarga la página.");
@@ -188,10 +263,14 @@ async function cobrar(metodo, btn) {
   if (metodo === "celular" && !/^[0-9]{10}$/.test(telefono)) {
     error($("err"), "Escribe tu celular a 10 dígitos, sin espacios."); $("telefono").focus(); return;
   }
+  if (st.opcion === "otra" && !(Number.isInteger(Number($("otra").value)) && Number($("otra").value) >= 0)) {
+    error($("err"), "Escribe la propina en pesos enteros, sin centavos."); $("otra").focus(); return;
+  }
+  prepararSonido();
   cargando(btn, true);
   try {
     const r = await fetch("/api/cobrar", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ barberoId, servicioId: st.servicio.id, propinaPct: st.pct, metodo, telefono }) });
+      body: JSON.stringify({ barberoId, servicioId: st.servicio.id, propina: st.propina, metodo, telefono }) });
     const d = await r.json(); if (!r.ok) throw new Error(d.error);
     $("pagarTotal").textContent = peso(d.total);
     $("qrBox").hidden = d.metodo !== "qr"; $("celMsg").hidden = d.metodo === "qr";
@@ -211,12 +290,18 @@ function esperar(cobroId) {
       clearInterval(st.timer);
       $("pagadoTotal").textContent = peso(d.cobro.total);
       $("pagadoDetalle").textContent = st.servicio.nombre + (d.cobro.propina ? ` + ${peso(d.cobro.propina)} de propina` : "");
+      const hora = d.cobro.pagadoEn ? new Date(d.cobro.pagadoEn * 1000).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" }) : "";
+      const folio = String(d.cobro.transactionId || d.cobro.cobroId || "").slice(-8).toUpperCase();
+      $("pagadoFolio").textContent = [folio && "Folio " + folio, hora].filter(Boolean).join(" · ");
       $("pagado").hidden = false;
-      if (navigator.vibrate) navigator.vibrate(120);
+      sonarPagado();
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      refrescarGanancias();
     } catch (_) { /* reintenta en el siguiente ciclo */ }
   }, 2500);
 }
 
+$("otra").oninput = recalcular;
 $("btnQR").onclick = () => cobrar("qr", $("btnQR"));
 $("btnCel").onclick = () => { $("celBox").hidden = false; $("btnCel").hidden = true; $("telefono").focus(); };
 $("btnCelOk").onclick = () => cobrar("celular", $("btnCelOk"));
