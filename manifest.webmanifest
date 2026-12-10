@@ -1,7 +1,7 @@
 {
-  "name": "Sillón · Cobro en el sillón",
-  "short_name": "Sillón",
-  "description": "Cobra con CoDi desde el sillón. El banco confirma el pago y el corte de caja se arma solo.",
+  "name": "Cobro que se reparte solo",
+  "short_name": "Reparte solo",
+  "description": "Cobra con CoDi desde el sillón. El banco confirma el pago y el reparto con cada barbero sale solo.",
   "lang": "es-MX",
   "start_url": "/",
   "display": "standalone",

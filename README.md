@@ -1,4 +1,6 @@
-# Sillón · Cobro en el sillón
+# Cobro que se reparte solo
+
+_Antes llamado Sillón._
 
 **Cada barbero cobra con CoDi desde su lugar. El banco confirma el pago, y el corte de caja y el reparto con cada barbero salen solos.**
 
