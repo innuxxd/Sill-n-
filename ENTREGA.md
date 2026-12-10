@@ -57,7 +57,7 @@ Se graba la pantalla del celular y tu voz. Tu cara no tiene que salir.
 
 ## 5. Texto para el formulario
 
-**Nombre:** Cobro que se reparte solo: CoDi para barberías, con el reparto de cada barbero automático
+**Nombre:** Cobro que se reparte solo
 
 **Descripción:**
 
