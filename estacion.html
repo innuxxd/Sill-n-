@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#087F5B" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="/qrcode.js"></script>
   <style>
@@ -226,7 +226,7 @@ function pintarPropinas(s) {
   chip("otra", "Otra cantidad", 0);
   chip("0", "Sin propina", 0);
   // Segunda fila: "Otra cantidad" y "Sin propina", cada una a media anchura
-  [...box.children].slice(-2).forEach((c) => (c.style.flex = "1 1 40%"));
+  [...box.children].forEach((c, i, todos) => (c.style.flex = i >= todos.length - 2 ? "1 1 40%" : "1 1 28%"));
 }
 
 async function cargar() {
